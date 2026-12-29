@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: temurin
@@ -15,3 +15,21 @@ jobs:
         with:
           name: highlands
           path: build/libs/*.jar
+
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 ci/smoke_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-log
+          path: smoke-server.log
