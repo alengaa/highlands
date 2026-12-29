@@ -1,0 +1,22 @@
+# Highlands
+
+NeoForge 1.21.1 mod: an exploration dimension (`highlands:highlands`) that keeps the Overworld, Nether and End unchanged.
+
+## Status
+Stage 1 (isolation). **Not yet compiled or run in game. Test only on a copy of the world.**
+
+- TerraBlender biome regions apply only to the Highlands dimension.
+- TerraBlender's End takeover is skipped.
+- The server refuses to start if the hooks do not run.
+- Terrain is still vanilla-shaped. Tectonic-style terrain and the blue portal come next.
+
+## Server mods
+TerraBlender (required), Biomes O' Plenty and GlitchCore.
+
+## Build
+`./gradlew build` (JDK 21), or download the jar from the GitHub Actions run.
+
+## Test on a world copy
+1. Generate far chunks in all three vanilla dimensions without the new mods.
+2. Do the same on a second copy with them, and compare.
+3. Visit: `/execute in highlands:highlands run tp @s 0 200 0`

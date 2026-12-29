@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "highlands"
+version = "${mod_version}"
+displayName = "Highlands"
+description = "An exploration dimension that leaves the Overworld, Nether and End alone."
+
+[[mixins]]
+config = "highlands.mixins.json"
+
+[[dependencies.highlands]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.highlands]]
+modId = "terrablender"
+type = "required"
+versionRange = "[${terrablender_version},)"
+ordering = "AFTER"
+side = "BOTH"

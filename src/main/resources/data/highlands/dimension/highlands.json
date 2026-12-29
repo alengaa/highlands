@@ -1,0 +1,11 @@
+{
+  "type": "highlands:highlands",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "highlands:highlands",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "preset": "highlands:highlands"
+    }
+  }
+}
