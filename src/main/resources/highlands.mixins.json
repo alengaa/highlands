@@ -3,6 +3,6 @@
   "minVersion": "0.8.5",
   "package": "dev.alenga.highlands.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["TerraBlenderLevelUtilsMixin"],
+  "mixins": ["TerraBlenderLevelUtilsMixin", "TerraBlenderRegionsMixin", "TerraBlenderInitialLayerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

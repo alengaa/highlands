@@ -3,9 +3,9 @@
 NeoForge 1.21.1 mod: an exploration dimension (`highlands:highlands`) that keeps the Overworld, Nether and End unchanged.
 
 ## Status
-Stage 1 (isolation). **Not yet compiled or run in game. Test only on a copy of the world.**
+Stage 1 (isolation). **Test only on a copy of the world.**
 
-- TerraBlender biome regions apply only to the Highlands dimension.
+- Biomes O' Plenty's TerraBlender regions apply only to the Highlands dimension. Other mods' regions are left alone.
 - TerraBlender's End takeover is skipped.
 - The server refuses to start if the hooks do not run.
 - Terrain is still vanilla-shaped. Tectonic-style terrain and the blue portal come next.

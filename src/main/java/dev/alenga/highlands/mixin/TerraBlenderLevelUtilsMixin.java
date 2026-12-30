@@ -1,6 +1,7 @@
 package dev.alenga.highlands.mixin;
 
 import dev.alenga.highlands.Highlands;
+import dev.alenga.highlands.Isolation;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
@@ -21,7 +22,7 @@ public abstract class TerraBlenderLevelUtilsMixin {
     @Inject(method = "getRegionTypeForDimension", at = @At("HEAD"), cancellable = true)
     private static void highlands$onlyOurDimension(Holder<DimensionType> type,
                                                    CallbackInfoReturnable<RegionType> cir) {
-        cir.setReturnValue(type.is(Highlands.DIMENSION_TYPE) ? RegionType.OVERWORLD : null);
+        if (type.is(Highlands.DIMENSION_TYPE)) cir.setReturnValue(RegionType.OVERWORLD);
     }
 
     /** TerraBlender takes over the End regardless of dimension tags, so skip it there. */
@@ -33,5 +34,11 @@ public abstract class TerraBlenderLevelUtilsMixin {
         if (generator.getBiomeSource() instanceof TheEndBiomeSource) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "initializeBiomes", at = @At("RETURN"))
+    private static void highlands$done(RegistryAccess registries, Holder<DimensionType> type, ResourceKey<LevelStem> stem,
+            ChunkGenerator generator, long seed, CallbackInfo ci) {
+        Isolation.setHiding(false);
     }
 }
