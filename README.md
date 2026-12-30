@@ -20,3 +20,7 @@ TerraBlender (required), Biomes O' Plenty and GlitchCore. Highlands also works a
 1. Generate far chunks in all three vanilla dimensions without the new mods.
 2. Do the same on a second copy with them, and compare.
 3. Visit: `/execute in highlands:highlands run tp @s 0 200 0`
+
+## Terrain
+
+Highlands uses the terrain of [Tectonic](https://github.com/Apollounknowndev/tectonic) by Apollo (MIT, see `src/main/resources/LICENSE-Tectonic.txt`), converted by `tools/port_tectonic.py` from commit 34241bd. Do not install the Tectonic mod: it would change the Overworld.
