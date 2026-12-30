@@ -5,13 +5,13 @@ NeoForge 1.21.1 mod: an exploration dimension (`highlands:highlands`) that keeps
 ## Status
 Stage 1 (isolation). **Test only on a copy of the world.**
 
-- Biomes O' Plenty's TerraBlender regions apply only to the Highlands dimension. Other mods' regions are left alone.
+- TerraBlender biome regions apply only to the Highlands dimension.
 - TerraBlender's End takeover is skipped.
 - The server refuses to start if the hooks do not run.
 - Terrain is still vanilla-shaped. Tectonic-style terrain and the blue portal come next.
 
 ## Server mods
-TerraBlender (required), Biomes O' Plenty and GlitchCore.
+TerraBlender (required), Biomes O' Plenty and GlitchCore. VanillaBackport keeps placing its Overworld biomes itself, without TerraBlender.
 
 ## Build
 `./gradlew build` (JDK 21), or download the jar from the GitHub Actions run.

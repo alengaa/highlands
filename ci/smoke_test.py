@@ -1,6 +1,5 @@
-"""Boots a dedicated server twice, without and with BOP, next to another TerraBlender mod (VanillaBackport).
-
-Checks where BOP biomes can generate, and that installing BOP moves nothing outside Highlands."""
+"""Boots a dedicated server twice: the existing setup (VanillaBackport, no TerraBlender, no Highlands),
+then with Highlands, TerraBlender and BOP added. Vanilla and VanillaBackport biomes must not move."""
 import json, os, re, shutil, signal, socket, struct, subprocess, sys, time, urllib.parse, urllib.request
 
 RUN = "run"
@@ -8,7 +7,7 @@ LOG = "smoke-server.log"
 UA = {"User-Agent": "alengaa/highlands smoke test"}
 BOP = ["lavender_field", "redwood_forest", "maple_woods", "coniferous_forest", "bayou", "lush_desert"]
 UNCHANGED = {
-    "minecraft:overworld": ["pale_garden", "plains", "forest", "desert", "taiga", "jungle", "savanna",
+    "minecraft:overworld": ["pale_garden", "dappled_forest", "plains", "forest", "desert", "taiga", "jungle", "savanna",
                             "swamp", "badlands", "snowy_plains", "cherry_grove", "dark_forest"],
     "minecraft:the_nether": ["nether_wastes", "crimson_forest", "warped_forest", "basalt_deltas", "soul_sand_valley"],
 }
@@ -18,9 +17,11 @@ def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
 
 
-def download(slug):
+def download(slug, version=None):
     query = urllib.parse.urlencode({"loaders": '["neoforge"]', "game_versions": '["1.21.1"]'})
     versions = json.loads(get(f"https://api.modrinth.com/v2/project/{slug}/version?{query}"))
+    if version:
+        versions = [v for v in versions if any(version in f["filename"] for f in v["files"])]
     newest = max(versions, key=lambda v: v["date_published"])
     file = next((f for f in newest["files"] if f["primary"]), newest["files"][0])
     path = os.path.join(RUN, "mods", file["filename"])
@@ -90,8 +91,7 @@ def survey(rcon):
 
 def main():
     os.makedirs(os.path.join(RUN, "mods"), exist_ok=True)
-    for slug in ("terrablender", "glitchcore", "vanillabackport"):
-        download(slug)
+    download("vanillabackport", "1.2.2")
     with open(os.path.join(RUN, "eula.txt"), "w") as f:
         f.write("eula=true\n")
     with open(os.path.join(RUN, "server.properties"), "w") as f:
@@ -104,12 +104,18 @@ def main():
         if not ok:
             failures.append(message)
 
-    print("--- baseline, without BOP")
+    print("--- baseline: no Highlands, TerraBlender or BOP")
     baseline = {}
-    session(lambda rcon: baseline.update(survey(rcon)))
+    shutil.move("src/main", "main.aside")
+    try:
+        session(lambda rcon: baseline.update(survey(rcon)))
+    finally:
+        shutil.move("main.aside", "src/main")
+    check("The nearest" in baseline[("minecraft:overworld", "pale_garden")], "baseline has the pale garden")
 
-    print("--- with BOP")
-    download("biomes-o-plenty")
+    print("--- with Highlands, TerraBlender and BOP")
+    for slug in ("terrablender", "glitchcore", "biomes-o-plenty"):
+        download(slug)
 
     def with_bop(rcon):
         def found(dimension, biome):
@@ -118,7 +124,7 @@ def main():
         for key, out in survey(rcon).items():
             # Drop the trailing timing so only the position is compared.
             strip = lambda text: re.sub(r"\s*\(.*?away\)|\s*in \d+ ?ms", "", text)
-            check(strip(out) == strip(baseline[key]), f"unchanged by BOP: {key[0]} {key[1]}")
+            check(strip(out) == strip(baseline[key]), f"unchanged: {key[0]} {key[1]}")
         check(any([found("highlands:highlands", "biomesoplenty:" + b) for b in BOP]),
               "BOP biomes exist in Highlands")
         leaked = [b for b in BOP if found("minecraft:overworld", "biomesoplenty:" + b)]
@@ -131,7 +137,7 @@ def main():
     text = session(with_bop)
     stems = set(re.findall(r"Initialized TerraBlender biomes for level stem (\S+)", text))
     print("TerraBlender initialised:", stems)
-    check("highlands:highlands" in stems, "TerraBlender initialised Highlands")
+    check(stems == {"highlands:highlands"}, "TerraBlender initialised only Highlands")
     if failures:
         sys.exit("FAILED: " + "; ".join(failures))
 
