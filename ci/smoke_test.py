@@ -108,6 +108,9 @@ def main():
     print("--- baseline: no Highlands, TerraBlender or BOP")
     baseline = {}
     shutil.move("src/main", "main.aside")
+    # The run task wants these folders to exist, even with no mod to put in them.
+    for folder in ("build/classes/java/main", "build/resources/main"):
+        os.makedirs(folder, exist_ok=True)
     try:
         session(lambda rcon: baseline.update(survey(rcon)))
     finally:
