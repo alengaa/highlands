@@ -11,7 +11,7 @@ Stage 1 (isolation). **Test only on a copy of the world.**
 - Terrain is still vanilla-shaped. Tectonic-style terrain and the blue portal come next.
 
 ## Server mods
-TerraBlender (required), Biomes O' Plenty and GlitchCore. Highlands has its own seed, derived from the world seed. VanillaBackport keeps placing its Overworld biomes itself, without TerraBlender.
+TerraBlender (required), Biomes O' Plenty and GlitchCore. Highlands also works around a world generation crash between ModernFix and Afterburner. Highlands has its own seed, derived from the world seed. VanillaBackport keeps placing its Overworld biomes itself, without TerraBlender.
 
 ## Build
 `./gradlew build` (JDK 21), or download the jar from the GitHub Actions run.

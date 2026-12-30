@@ -117,6 +117,9 @@ def main():
     print("--- with Highlands, TerraBlender and BOP")
     for slug in ("terrablender", "glitchcore", "biomes-o-plenty"):
         download(slug)
+    # This pair crashed Overworld generation on a player's machine.
+    download("modernfix")
+    download("afterburner", "0.3.17+1.21.1")
 
     def with_bop(rcon):
         def found(dimension, biome):
@@ -136,9 +139,11 @@ def main():
         check(not found("minecraft:the_nether", "biomesoplenty:crystalline_chasm"), "no BOP biomes in the Nether")
         check(found("minecraft:the_end", "minecraft:small_end_islands"), "small End islands still generate")
         print(packet(rcon, 2, "execute in highlands:highlands run forceload add 0 0 63 63"))
-        time.sleep(30)
+        print(packet(rcon, 2, "execute in minecraft:overworld run forceload add 2000 2000 2127 2127"))
+        time.sleep(60)
 
     text = session(with_bop)
+    check("ClassCastException" not in text, "no crash between ModernFix and Afterburner")
     stems = set(re.findall(r"Initialized TerraBlender biomes for level stem (\S+)", text))
     print("TerraBlender initialised:", stems)
     check(stems == {"highlands:highlands"}, "TerraBlender initialised only Highlands")
