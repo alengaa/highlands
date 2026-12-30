@@ -55,11 +55,11 @@ def packet(sock, kind, body):
     return reply[8:-2].decode(errors="replace")
 
 
-def session(body):
+def session(body, *gradle_args):
     """Starts a fresh world, runs body(rcon) and returns the server log."""
     shutil.rmtree(os.path.join(RUN, "world"), ignore_errors=True)
     log = open(LOG, "w")
-    server = subprocess.Popen(["./gradlew", "runServer", "--no-daemon"], stdout=log,
+    server = subprocess.Popen(["./gradlew", "runServer", "--no-daemon", *gradle_args], stdout=log,
                               stderr=subprocess.STDOUT, start_new_session=True)
     try:
         deadline = time.time() + 900
@@ -108,11 +108,8 @@ def main():
     print("--- baseline: no Highlands, TerraBlender or BOP")
     baseline = {}
     shutil.move("src/main", "main.aside")
-    # The run task wants these folders to exist, even with no mod to put in them.
-    for folder in ("build/classes/java/main", "build/resources/main"):
-        os.makedirs(folder, exist_ok=True)
     try:
-        session(lambda rcon: baseline.update(survey(rcon)))
+        session(lambda rcon: baseline.update(survey(rcon)), "-Pbaseline")
     finally:
         shutil.move("main.aside", "src/main")
     check("The nearest" in baseline[("minecraft:overworld", "pale_garden")], "baseline has the pale garden")
@@ -129,6 +126,9 @@ def main():
             # Drop the trailing timing so only the position is compared.
             strip = lambda text: re.sub(r"\s*\(.*?away\)|\s*in \d+ ?ms", "", text)
             check(strip(out) == strip(baseline[key]), f"unchanged: {key[0]} {key[1]}")
+        world = packet(rcon, 2, "execute in minecraft:overworld run seed")
+        ours = packet(rcon, 2, "execute in highlands:highlands run seed")
+        check("12345" in world and "12345" not in ours, f"Highlands has its own seed ({world} / {ours})")
         check(any([found("highlands:highlands", "biomesoplenty:" + b) for b in BOP]),
               "BOP biomes exist in Highlands")
         leaked = [b for b in BOP if found("minecraft:overworld", "biomesoplenty:" + b)]

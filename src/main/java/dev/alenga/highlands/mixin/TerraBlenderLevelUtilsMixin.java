@@ -11,6 +11,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import terrablender.api.RegionType;
@@ -25,6 +26,11 @@ public abstract class TerraBlenderLevelUtilsMixin {
     }
 
     /** TerraBlender takes over the End regardless of dimension tags, so skip it there. */
+    @ModifyVariable(method = "initializeBiomes", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private static long highlands$ownSeed(long seed, RegistryAccess registries, Holder<DimensionType> type) {
+        return type.is(Highlands.DIMENSION_TYPE) ? Highlands.seed(seed) : seed;
+    }
+
     @Inject(method = "initializeBiomes", at = @At("HEAD"), cancellable = true)
     private static void highlands$leaveTheEndAlone(RegistryAccess registries, Holder<DimensionType> type,
                                                    ResourceKey<LevelStem> stem, ChunkGenerator generator,

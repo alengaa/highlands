@@ -24,6 +24,7 @@ neoForge {
         server { server(); programArgument '--nogui' }
     }
     mods {
+        if (project.hasProperty('baseline')) return
         "${mod_id}" { sourceSet(sourceSets.main) }
     }
 }
