@@ -65,6 +65,7 @@ def session(body):
         deadline = time.time() + 900
         while "Done (" not in open(LOG, errors="replace").read():
             if server.poll() is not None or time.time() > deadline:
+                print(open(LOG, errors="replace").read()[-8000:])
                 raise RuntimeError("server did not finish starting")
             time.sleep(5)
         with socket.create_connection(("127.0.0.1", 25575), timeout=600) as rcon:
