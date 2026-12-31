@@ -8,7 +8,7 @@
       "argument2": {
         "type": "minecraft:add",
         "argument1": -80,
-        "argument2": 320
+        "argument2": 640
       }
     }
   }

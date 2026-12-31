@@ -9,8 +9,9 @@ PACK = os.path.join(sys.argv[1], "src/common/main/resources/resourcepacks/tecton
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src/main/resources/data/highlands/worldgen")
 
 # Tectonic's default settings (ConfigState.getValue and getNoiseState). Unlisted keys are 0, as there.
+# Changed on purpose: max_y 320 -> 640 and vertical_scale 1.125 -> 2.5 (raises land, not the sea floor).
 CONSTANTS = {
-    "vertical_scale": 1.125, "elevation_boost": 0, "min_y": -64, "max_y": 320, "lava_tunnels": 1,
+    "vertical_scale": 2.5, "elevation_boost": 0, "min_y": -64, "max_y": 640, "lava_tunnels": 1,
     "ocean_offset": -0.8, "alternate_erosion_scale": 1.0, "underground_rivers": -1,
     "flat_terrain_skew": 0.1, "rolling_hills": 1, "jungle_pillars": 1,
     "ocean_depth": -0.22, "deep_ocean_depth": -0.45, "depth_cutoff_start": 0.1, "depth_cutoff_size": 0.1,
@@ -95,5 +96,6 @@ for (registry, old), path in sorted(files.items()):
 settings = json.load(open(os.path.join(PACK, "data/minecraft/worldgen/noise_settings/overworld.json")))
 # A field from newer game versions, pointing at a file 1.21.1 does not have.
 settings["noise_router"].pop("preliminary_surface_level", None)
+settings["noise"]["height"] = CONSTANTS["max_y"] - CONSTANTS["min_y"]
 write(os.path.join(OUT, "noise_settings/highlands.json"), convert(settings))
 print(f"wrote {len(files)} files and the noise settings")

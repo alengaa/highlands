@@ -7,7 +7,7 @@
       "argument2": {
         "type": "minecraft:mul",
         "argument1": -1,
-        "argument2": 320
+        "argument2": 640
       }
     },
     "points": [

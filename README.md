@@ -24,3 +24,5 @@ TerraBlender (required), Biomes O' Plenty and GlitchCore. Highlands also works a
 ## Terrain
 
 Highlands uses the terrain of [Tectonic](https://github.com/Apollounknowndev/tectonic) by Apollo (MIT, see `src/main/resources/LICENSE-Tectonic.txt`), converted by `tools/port_tectonic.py` from commit 34241bd. Do not install the Tectonic mod: it would change the Overworld.
+
+Two settings differ from Tectonic's defaults: the height limit is 640 instead of 320, and land is raised with a vertical scale of 2.5.
