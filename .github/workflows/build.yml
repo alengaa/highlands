@@ -46,3 +46,27 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - run: python3 ci/terrain_check.py
+
+  # Publishes the jar as a release the first time each mod_version passes the server test.
+  release:
+    needs: smoke-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: highlands
+          path: jar
+      - name: Release the jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released"
+          else
+            gh release create "v$version" jar/*.jar --target "$GITHUB_SHA" --title "Highlands $version" --notes "Built from $GITHUB_SHA"
+          fi
