@@ -90,33 +90,6 @@ def survey(rcon):
     return {(d, b): locate(rcon, d, "minecraft:" + b) for d, biomes in UNCHANGED.items() for b in biomes}
 
 
-def heights(rcon, dimension):
-    """Prints surface heights around the nearest mountain peak biomes."""
-    best = 0
-    for biome in ("jagged_peaks", "frozen_peaks", "stony_peaks"):
-        match = re.search(r"at \[(-?\d+), \S+ (-?\d+)\]", locate(rcon, dimension, "minecraft:" + biome))
-        if not match:
-            continue
-        x, z = int(match[1]), int(match[2])
-        packet(rcon, 2, f"execute in {dimension} run forceload add {x - 96} {z - 96} {x + 96} {z + 96}")
-        time.sleep(45)
-        found = []
-        for dx in range(-96, 97, 32):
-            for dz in range(-96, 97, 32):
-                packet(rcon, 2, f"execute in {dimension} positioned {x + dx} 0 {z + dz} positioned over world_surface "
-                                'run summon minecraft:marker ~ ~ ~ {Tags:["probe"]}')
-                out = packet(rcon, 2, "data get entity @e[tag=probe,limit=1] Pos[1]")
-                height = re.search(r"data: (-?[\d.]+)d", out)
-                if height:
-                    found.append(int(float(height[1])))
-                packet(rcon, 2, "kill @e[tag=probe]")
-        packet(rcon, 2, f"execute in {dimension} run forceload remove all")
-        if found:
-            print(f"HEIGHT {dimension} {biome} at {x} {z}: min {min(found)} max {max(found)} samples {len(found)}")
-            best = max(best, max(found))
-    print(f"HEIGHT {dimension} highest {best}")
-
-
 def main():
     os.makedirs(os.path.join(RUN, "mods"), exist_ok=True)
     download("vanillabackport", "1.2.2")
@@ -165,8 +138,6 @@ def main():
         check(not leaked, f"no BOP biomes in the Overworld {leaked}")
         check(not found("minecraft:the_nether", "biomesoplenty:crystalline_chasm"), "no BOP biomes in the Nether")
         check(found("minecraft:the_end", "minecraft:small_end_islands"), "small End islands still generate")
-        heights(rcon, "highlands:highlands")
-        heights(rcon, "minecraft:overworld")
         print(packet(rcon, 2, "execute in highlands:highlands run forceload add 0 0 63 63"))
         print(packet(rcon, 2, "execute in minecraft:overworld run forceload add 2000 2000 2127 2127"))
         time.sleep(60)
@@ -180,4 +151,5 @@ def main():
         sys.exit("FAILED: " + "; ".join(failures))
 
 
-main()
+if __name__ == "__main__":
+    main()
