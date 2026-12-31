@@ -25,6 +25,8 @@ def measure(rcon, dimension):
         found = re.search(r"data: (-?[\d.]+)d", out)
         heights.append(int(float(found[1])) if found else None)
         packet(rcon, 2, "kill @e[tag=probe]")
+    packet(rcon, 2, f"execute in {dimension} run forceload remove all")
+    print(f"HEIGHT {dimension}: {heights}", flush=True)
     return heights
 
 

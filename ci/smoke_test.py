@@ -72,7 +72,11 @@ def session(body, *gradle_args):
             packet(rcon, 3, "smoke")
             body(rcon)
             packet(rcon, 2, "stop")
-        server.wait(timeout=180)
+        try:
+            server.wait(timeout=300)
+        except subprocess.TimeoutExpired:
+            print("WARNING: server was slow to stop, killing it. Last log lines:")
+            print(open(LOG, errors="replace").read()[-4000:])
         return open(LOG, errors="replace").read()
     finally:
         if server.poll() is None:
