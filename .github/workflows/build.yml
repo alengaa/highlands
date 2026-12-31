@@ -47,7 +47,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: python3 ci/terrain_check.py
 
-  # Publishes the jar as a release the first time each mod_version passes the server test.
+  # Saves the jar as a draft release (only visible to collaborators) the first time each mod_version passes the server test.
   release:
     needs: smoke-test
     if: github.event_name == 'push'
@@ -68,5 +68,5 @@ jobs:
           if gh release view "v$version" >/dev/null 2>&1; then
             echo "v$version is already released"
           else
-            gh release create "v$version" jar/*.jar --target "$GITHUB_SHA" --title "Highlands $version" --notes "Built from $GITHUB_SHA"
+            gh release create "v$version" jar/*.jar --draft --target "$GITHUB_SHA" --title "Highlands $version" --notes "Built from $GITHUB_SHA"
           fi
